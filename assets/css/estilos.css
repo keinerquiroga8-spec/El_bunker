@@ -28,16 +28,45 @@
     box-sizing: border-box;
 }
 
-body {
+html {
     background-color: var(--bg-base);
-    background-image:
-        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(159, 18, 57, 0.24), transparent),
-        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(245, 158, 11, 0.11), transparent),
-        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.07), transparent);
-    background-attachment: fixed;
+}
+
+body {
+    position: relative;
+    background: transparent;
     color: var(--text-primary);
     font-family: 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
+}
+
+/* Fondo fotográfico fijo: cubre la pantalla igual en PC y celular */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image: url('../img/fondo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: brightness(1.18) saturate(1.12);
+    transform: scale(1.03);
+    pointer-events: none;
+}
+
+/* Capa oscura + brillos de color para que el texto y las tarjetas contrasten */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(rgba(7, 8, 13, 0.52), rgba(7, 8, 13, 0.74)),
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(159, 18, 57, 0.26), transparent),
+        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(245, 158, 11, 0.13), transparent),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent);
+    pointer-events: none;
 }
 
 .font-mono {
@@ -82,6 +111,371 @@ body {
 .card-bunker-highlight {
     border-color: rgba(251, 191, 36, 0.28);
     box-shadow: 0 12px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* =========================================================
+   Panel de autenticación (login / registro / activar cuenta)
+   ========================================================= */
+.auth-panel {
+    position: relative;
+    animation: authPanelIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.auth-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(circle at 12% 0%, rgba(225, 29, 72, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 100%, rgba(251, 191, 36, 0.12), transparent 44%),
+        var(--bg-surface);
+    background-size: 180% 180%;
+    animation:
+        authCardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both,
+        authCardGlow 9s ease-in-out infinite alternate;
+    box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.5),
+        0 0 36px rgba(225, 29, 72, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.auth-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.15), var(--gold), var(--crimson), rgba(251, 191, 36, 0.15), transparent);
+    background-size: 220% 100%;
+    animation: authTopLine 5s linear infinite;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.auth-card > :not(.auth-float) {
+    position: relative;
+    z-index: 2;
+}
+
+.auth-float {
+    position: absolute;
+    z-index: 0;
+    font-size: 1.35rem;
+    opacity: 0.13;
+    filter: blur(0.2px);
+    pointer-events: none;
+    animation: authFloat 7s ease-in-out infinite;
+    text-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+}
+
+.auth-float-1 {
+    top: 18px;
+    right: 20px;
+    animation-delay: -1.2s;
+}
+
+.auth-float-2 {
+    bottom: 92px;
+    left: 18px;
+    font-size: 1.05rem;
+    animation-delay: -3.4s;
+}
+
+.auth-float-3 {
+    top: 48%;
+    right: 14px;
+    font-size: 1.15rem;
+    animation-delay: -5.1s;
+}
+
+/* Emblema animado del encabezado */
+.auth-emblem {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, rgba(251, 191, 36, 0.26), rgba(225, 29, 72, 0.14) 55%, rgba(9, 11, 18, 0.9));
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    box-shadow:
+        0 0 26px rgba(225, 29, 72, 0.22),
+        inset 0 0 18px rgba(251, 191, 36, 0.08);
+}
+
+.auth-emblem::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: inherit;
+    border: 1px dashed rgba(251, 191, 36, 0.45);
+    animation: authSpin 14s linear infinite;
+    z-index: 1;
+}
+
+.auth-emblem::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: inherit;
+    background: radial-gradient(circle, rgba(225, 29, 72, 0.18), transparent 70%);
+    filter: blur(8px);
+    animation: authEmblemPulse 3.5s ease-in-out infinite;
+    z-index: 0;
+}
+
+.auth-emblem-icon {
+    position: relative;
+    z-index: 2;
+    font-size: 1.85rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    animation: authEmblemFloat 3.6s ease-in-out infinite;
+}
+
+.auth-badge {
+    letter-spacing: 0.05em;
+    animation: authBadgeGlow 3.2s ease-in-out infinite;
+}
+
+.auth-title {
+    color: var(--text-primary);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .auth-title {
+        background: linear-gradient(100deg, #f8fafc 10%, #fbbf24 45%, #f8fafc 80%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        animation: authTitleShine 8s linear infinite;
+    }
+}
+
+/* Pestañas con subrayado luminoso */
+.auth-card .bunker-tabs .nav-link {
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card .bunker-tabs .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: opacity 0.2s ease, transform 0.3s ease;
+}
+
+.auth-card .bunker-tabs .nav-link.active::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+/* Formularios: entrada suave y campos que reaccionan al foco */
+.auth-card form:not(.d-none) {
+    animation: authFormIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.auth-card .form-control {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-card .form-control:focus {
+    transform: translateY(-1px);
+}
+
+.auth-card .mb-3:focus-within .form-label,
+.auth-card .mb-4:focus-within .form-label,
+.auth-card .col-12:focus-within .form-label {
+    color: var(--gold) !important;
+}
+
+/* Brillo que recorre los botones al pasar el cursor */
+.auth-card .btn-crimson,
+.auth-card .btn-gold {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.auth-card .btn-crimson::after,
+.auth-card .btn-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+    opacity: 0.65;
+    transform: translateX(-130%);
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.auth-card .btn-crimson:hover::after,
+.auth-card .btn-gold:hover::after {
+    transform: translateX(130%);
+}
+
+/* Fichas de color */
+.auth-card .color-swatch {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.auth-card .color-swatch:hover {
+    transform: translateY(-2px) scale(1.1);
+}
+
+.auth-card .color-swatch.selected {
+    animation: authSwatchPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Animaciones */
+@keyframes authPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes authCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes authCardGlow {
+    0% {
+        background-position: 0% 0%;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5), 0 0 30px rgba(225, 29, 72, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    100% {
+        background-position: 100% 100%;
+        box-shadow: 0 22px 56px rgba(0, 0, 0, 0.55), 0 0 44px rgba(251, 191, 36, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+}
+
+@keyframes authTopLine {
+    from { background-position: 0% 50%; }
+    to { background-position: 200% 50%; }
+}
+
+@keyframes authFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-9px) rotate(4deg); }
+}
+
+@keyframes authSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes authEmblemPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.95); }
+    50% { opacity: 0.8; transform: scale(1.08); }
+}
+
+@keyframes authEmblemFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+@keyframes authBadgeGlow {
+    0%, 100% { box-shadow: 0 0 0 rgba(225, 29, 72, 0); }
+    50% { box-shadow: 0 0 16px rgba(225, 29, 72, 0.45); }
+}
+
+@keyframes authTitleShine {
+    to { background-position: 200% center; }
+}
+
+@keyframes authFormIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes authSwatchPop {
+    0% { transform: scale(1); }
+    55% { transform: scale(1.28); }
+    100% { transform: scale(1.16); }
+}
+
+@media (max-width: 576px) {
+    #vistaAuth {
+        margin-top: 0.75rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+
+    .auth-card {
+        padding: 1rem !important;
+    }
+
+    .auth-card .text-center.mb-4,
+    .auth-card .bunker-tabs {
+        margin-bottom: 1rem !important;
+    }
+
+    .auth-emblem {
+        width: 54px;
+        height: 54px;
+        margin-bottom: 8px;
+    }
+
+    .auth-emblem-icon {
+        font-size: 1.5rem;
+    }
+
+    .auth-float {
+        opacity: 0.1;
+    }
+
+    .auth-title {
+        font-size: 1.55rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-panel,
+    .auth-card,
+    .auth-card::before,
+    .auth-float,
+    .auth-emblem::before,
+    .auth-emblem::after,
+    .auth-emblem-icon,
+    .auth-badge,
+    .auth-title,
+    .auth-card form:not(.d-none),
+    .auth-card .color-swatch.selected {
+        animation: none !important;
+    }
+
+    .auth-card .btn-crimson::after,
+    .auth-card .btn-gold::after {
+        transition: none;
+    }
 }
 
 /* Form controls */
